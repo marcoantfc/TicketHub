@@ -1,3 +1,70 @@
-/* You can add global styles to this file, and also import other style files */
 @import "bootstrap/dist/css/bootstrap.min.css";
+
 @import "bootstrap-icons/font/bootstrap-icons.css";
+
+:root {
+
+    --th-primary: #2563eb;
+
+    --th-primary-dark: #1d4ed8;
+
+    --th-sidebar: #0f172a;
+
+    --th-background: #f4f6fa;
+
+    --th-text: #0f172a;
+
+    --th-muted: #64748b;
+
+    --th-border: #e2e8f0;
+
+}
+
+html,
+body {
+
+    min-height: 100%;
+
+    margin: 0;
+
+}
+
+body {
+
+    font-family:
+        "Inter",
+        "Segoe UI",
+        system-ui,
+        -apple-system,
+        sans-serif;
+
+    background: var(--th-background);
+
+    color: var(--th-text);
+
+    -webkit-font-smoothing: antialiased;
+
+}
+
+button,
+input,
+select,
+textarea {
+
+    font-family: inherit;
+
+}
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+::selection {
+
+    color: #ffffff;
+
+    background: var(--th-primary);
+
+}

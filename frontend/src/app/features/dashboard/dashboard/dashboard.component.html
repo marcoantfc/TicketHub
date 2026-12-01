@@ -1,0 +1,93 @@
+<div class="container py-5">
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex align-items-center
+                        justify-content-between flex-wrap gap-3">
+
+                <div>
+
+                    <span class="badge text-bg-primary mb-2">
+                        {{ auth.user()?.role }}
+                    </span>
+
+                    <h2 class="fw-bold mb-1">
+
+                        Bienvenido,
+                        {{ auth.user()?.name }}
+
+                    </h2>
+
+                    <p class="text-secondary mb-0">
+
+                        {{ auth.tenant()?.name }}
+
+                    </p>
+
+                </div>
+
+                <button
+                    class="btn btn-outline-danger"
+                    (click)="logout()">
+
+                    <i class="bi bi-box-arrow-right me-2"></i>
+
+                    Cerrar sesión
+
+                </button>
+
+            </div>
+
+            <hr>
+
+            @if (profileError()) {
+
+                <div class="alert alert-warning">
+                    {{ profileError() }}
+                </div>
+
+            }
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <div class="p-3 bg-body-tertiary rounded">
+
+                        <small class="text-secondary">
+                            Usuario autenticado
+                        </small>
+
+                        <div class="fw-semibold">
+                            {{ auth.user()?.email }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="p-3 bg-body-tertiary rounded">
+
+                        <small class="text-secondary">
+                            Empresa
+                        </small>
+
+                        <div class="fw-semibold">
+                            {{ auth.tenant()?.slug }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
