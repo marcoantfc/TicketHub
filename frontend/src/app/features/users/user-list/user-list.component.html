@@ -1,0 +1,880 @@
+<div class="users-page">
+
+    <div class="page-heading">
+
+        <div>
+
+            <div class="eyebrow">ADMINISTRACIÓN</div>
+
+            <h1>Usuarios</h1>
+
+            <p class="text-body-secondary mb-0">
+                Administra los colaboradores de tu empresa.
+            </p>
+
+        </div>
+
+        @if (canManage()) {
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                (click)="openCreate()">
+
+                <i class="bi bi-person-plus me-2"></i>
+
+                Nuevo usuario
+
+            </button>
+
+        }
+
+    </div>
+
+    <!-- NOTIFICACIONES -->
+
+    @if (successMessage()) {
+
+        <div class="alert alert-success alert-dismissible">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            {{ successMessage() }}
+
+            <button
+                type="button"
+                class="btn-close"
+                aria-label="Cerrar notificación"
+                (click)="successMessage.set('')">
+            </button>
+
+        </div>
+
+    }
+
+    @if (errorMessage()) {
+
+        <div class="alert alert-danger">
+
+            {{ errorMessage() }}
+
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-danger ms-2"
+                (click)="loadUsers()">
+
+                Reintentar
+
+            </button>
+
+        </div>
+
+    }
+
+    <!-- INDICADORES -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-4">
+
+            <div class="th-card user-metric">
+
+                <div>
+
+                    <small>Total de usuarios</small>
+
+                    <strong>
+                        {{ stats().total | number }}
+                    </strong>
+
+                </div>
+
+                <i class="bi bi-people text-primary"></i>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-4">
+
+            <div class="th-card user-metric">
+
+                <div>
+
+                    <small>Usuarios activos</small>
+
+                    <strong>
+                        {{ stats().active | number }}
+                    </strong>
+
+                </div>
+
+                <i class="bi bi-person-check text-success"></i>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-4">
+
+            <div class="th-card user-metric">
+
+                <div>
+
+                    <small>Usuarios inactivos</small>
+
+                    <strong>
+                        {{ stats().inactive | number }}
+                    </strong>
+
+                </div>
+
+                <i class="bi bi-person-x text-secondary"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LISTADO -->
+
+    <section class="th-card">
+
+        <div class="th-card-header">
+
+            <div>
+
+                <h2 class="th-card-title">
+                    Colaboradores
+                </h2>
+
+                <small class="text-body-secondary">
+                    {{ meta().total }} registros encontrados
+                </small>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                aria-label="Actualizar usuarios"
+                [disabled]="loading()"
+                (click)="loadUsers()">
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+            </button>
+
+        </div>
+
+        <!-- FILTROS -->
+
+        <div class="filters-container">
+
+            <div class="search-wrapper">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    class="form-control"
+                    maxlength="150"
+                    placeholder="Buscar por nombre o correo..."
+                    aria-label="Buscar usuarios"
+                    [formControl]="searchControl">
+
+            </div>
+
+            <select
+                class="form-select filter-select"
+                aria-label="Filtrar por rol"
+                [formControl]="roleControl">
+
+                <option value="">Todos los roles</option>
+
+                @for (role of roles; track role) {
+
+                    <option [value]="role">
+                        {{ roleLabels[role] }}
+                    </option>
+
+                }
+
+            </select>
+
+            <select
+                class="form-select filter-select"
+                aria-label="Filtrar por estado"
+                [formControl]="statusControl">
+
+                <option value="">Todos los estados</option>
+
+                <option value="active">Activos</option>
+
+                <option value="inactive">Inactivos</option>
+
+            </select>
+
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="clearFilters()">
+
+                Limpiar
+
+            </button>
+
+        </div>
+
+        @if (loading()) {
+
+            <div class="empty-state">
+
+                <span class="spinner-border text-primary"></span>
+
+                <p class="mt-3">Consultando usuarios...</p>
+
+            </div>
+
+        } @else if (errorMessage()) {
+
+            <div class="empty-state">
+                No fue posible cargar el listado.
+            </div>
+
+        } @else if (users().length === 0) {
+
+            <div class="empty-state">
+
+                <i class="bi bi-people fs-1"></i>
+
+                <p class="mt-3">
+                    No se encontraron usuarios.
+                </p>
+
+            </div>
+
+        } @else {
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Usuario</th>
+
+                            <th>Rol</th>
+
+                            <th>Estado</th>
+
+                            <th>Fecha de registro</th>
+
+                            @if (canManage()) {
+
+                                <th class="text-end">Acciones</th>
+
+                            }
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (user of users(); track user.id) {
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="user-info">
+
+                                        <div class="user-avatar">
+
+                                            {{ initials(user.name) }}
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+
+                                                {{ user.name }}
+
+                                                @if (isCurrentUser(user)) {
+
+                                                    <span class="badge text-bg-primary">
+                                                        Tú
+                                                    </span>
+
+                                                }
+
+                                            </strong>
+
+                                            <small>{{ user.email }}</small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        [class]="'role-pill role-' + user.role">
+
+                                        {{ roleLabels[user.role] }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        class="status-pill"
+                                        [class.status-RESOLVED]="user.isActive"
+                                        [class.status-CLOSED]="!user.isActive">
+
+                                        {{ user.isActive
+                                            ? 'Activo'
+                                            : 'Inactivo'
+                                        }}
+
+                                    </span>
+
+                                </td>
+
+                                <td class="text-body-secondary text-nowrap">
+
+                                    {{ user.createdAt | date:'dd/MM/yyyy' }}
+
+                                </td>
+
+                                @if (canManage()) {
+
+                                    <td>
+
+                                        <div class="actions">
+
+                                            <button
+                                                type="button"
+                                                class="action-button text-primary"
+                                                title="Editar usuario"
+                                                aria-label="Editar usuario"
+                                                (click)="openEdit(user)">
+
+                                                <i class="bi bi-pencil-square"></i>
+
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="action-button text-secondary"
+                                                title="Restablecer contraseña"
+                                                aria-label="Restablecer contraseña"
+                                                (click)="openPassword(user)">
+
+                                                <i class="bi bi-key"></i>
+
+                                            </button>
+
+                                            @if (!isCurrentUser(user)) {
+
+                                                <button
+                                                    type="button"
+                                                    class="action-button"
+                                                    [class.text-danger]="user.isActive"
+                                                    [class.text-success]="!user.isActive"
+                                                    [attr.title]="user.isActive
+                                                        ? 'Desactivar usuario'
+                                                        : 'Activar usuario'"
+                                                    [attr.aria-label]="user.isActive
+                                                        ? 'Desactivar usuario'
+                                                        : 'Activar usuario'"
+                                                    (click)="openStatus(user)">
+
+                                                    <i class="bi bi-power"></i>
+
+                                                </button>
+
+                                            }
+
+                                        </div>
+
+                                    </td>
+
+                                }
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        }
+
+        <!-- PAGINACIÓN -->
+
+        <div class="pagination-container">
+
+            <div class="d-flex align-items-center gap-2">
+
+                <small class="text-body-secondary">
+
+                    Mostrando
+                    {{ firstRecord() }}–{{ lastRecord() }}
+                    de {{ meta().total }}
+
+                </small>
+
+                <select
+                    #limitSelect
+                    class="form-select form-select-sm limit-select"
+                    aria-label="Registros por página"
+                    [value]="limit()"
+                    (change)="changeLimit(limitSelect.value)">
+
+                    <option value="5">5</option>
+
+                    <option value="10">10</option>
+
+                    <option value="25">25</option>
+
+                    <option value="50">50</option>
+
+                </select>
+
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    aria-label="Página anterior"
+                    [disabled]="loading() || page() <= 1"
+                    (click)="changePage(page() - 1)">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </button>
+
+                <small>
+
+                    Página {{ page() }}
+                    de {{ meta().totalPages || 1 }}
+
+                </small>
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    aria-label="Página siguiente"
+                    [disabled]="loading() || page() >= meta().totalPages"
+                    (click)="changePage(page() + 1)">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- MODALES -->
+
+<dialog
+    #userDialog
+    class="user-dialog"
+    aria-labelledby="user-modal-title"
+    (cancel)="onDialogCancel($event)">
+
+    <div class="dialog-header">
+
+        <div>
+
+            <h2 id="user-modal-title">
+                {{ modalTitle() }}
+            </h2>
+
+            <small class="text-body-secondary">
+                {{ auth.tenant()?.name }}
+            </small>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn-close"
+            aria-label="Cerrar modal"
+            [disabled]="saving()"
+            (click)="closeModal()">
+        </button>
+
+    </div>
+
+    @if (modalError()) {
+
+        <div class="alert alert-danger mx-4 mt-3 mb-0">
+            {{ modalError() }}
+        </div>
+
+    }
+
+    <!-- CREAR Y EDITAR -->
+
+    @if (modalMode() === 'create' || modalMode() === 'edit') {
+
+        <form
+            [formGroup]="userForm"
+            (ngSubmit)="saveUser()"
+            novalidate>
+
+            <div class="dialog-body">
+
+                <div class="mb-3">
+
+                    <label for="user-name" class="form-label">
+                        Nombre completo
+                    </label>
+
+                    <input
+                        id="user-name"
+                        type="text"
+                        class="form-control"
+                        maxlength="150"
+                        formControlName="name"
+                        [class.is-invalid]="
+                            userForm.controls.name.invalid &&
+                            userForm.controls.name.touched
+                        ">
+
+                    <div class="invalid-feedback">
+                        Introduce un nombre válido.
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="user-email" class="form-label">
+                        Correo electrónico
+                    </label>
+
+                    <input
+                        id="user-email"
+                        type="email"
+                        class="form-control"
+                        formControlName="email"
+                        maxlength="255"
+                        [class.is-invalid]="
+                            userForm.controls.email.invalid &&
+                            userForm.controls.email.touched
+                        ">
+
+                    <div class="invalid-feedback">
+                        Introduce un correo válido.
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="user-role" class="form-label">
+                        Rol de usuario
+                    </label>
+
+                    <select
+                        id="user-role"
+                        class="form-select"
+                        formControlName="role">
+
+                        @for (role of roles; track role) {
+
+                            <option [value]="role">
+
+                                {{ roleLabels[role] }}
+
+                            </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+                @if (modalMode() === 'create') {
+
+                    <div class="mb-3">
+
+                        <label
+                            for="user-password"
+                            class="form-label">
+
+                            Contraseña inicial
+
+                        </label>
+
+                        <div class="input-group">
+
+                            <input
+                                id="user-password"
+                                [type]="showPassword() ? 'text' : 'password'"
+                                class="form-control"
+                                autocomplete="new-password"
+                                formControlName="password"
+                                maxlength="72"
+                                [class.is-invalid]="
+                                    userForm.controls.password.invalid &&
+                                    userForm.controls.password.touched
+                                ">
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                aria-label="Mostrar u ocultar contraseña"
+                                (click)="showPassword.set(!showPassword())">
+
+                                <i
+                                    class="bi"
+                                    [class.bi-eye]="!showPassword()"
+                                    [class.bi-eye-slash]="showPassword()">
+                                </i>
+
+                            </button>
+
+                        </div>
+
+                        <small class="text-body-secondary">
+
+                            Mínimo 12 caracteres y máximo 72 bytes.
+
+                        </small>
+
+                    </div>
+
+                }
+
+                <div class="alert alert-primary mb-0 small">
+
+                    <i class="bi bi-shield-check me-1"></i>
+
+                    El usuario pertenecerá exclusivamente
+                    a {{ auth.tenant()?.name }}.
+
+                </div>
+
+            </div>
+
+            <div class="dialog-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    [disabled]="saving()"
+                    (click)="closeModal()">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                    [disabled]="saving()">
+
+                    {{ saving()
+                        ? 'Guardando...'
+                        : 'Guardar usuario'
+                    }}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    }
+
+    <!-- ACTIVAR Y DESACTIVAR -->
+
+    @if (modalMode() === 'status') {
+
+        <div class="dialog-body text-center">
+
+            <div class="confirmation-icon">
+
+                <i class="bi bi-power"></i>
+
+            </div>
+
+            <h4 class="fs-5">
+                {{ selectedUser()?.name }}
+            </h4>
+
+            <p class="text-body-secondary">
+
+                @if (selectedUser()?.isActive) {
+
+                    El usuario perderá el acceso a TicketHub.
+                    Sus tickets permanecerán registrados.
+
+                } @else {
+
+                    El usuario podrá ingresar nuevamente a TicketHub.
+
+                }
+
+            </p>
+
+        </div>
+
+        <div class="dialog-footer">
+
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [disabled]="saving()"
+                (click)="closeModal()">
+
+                Cancelar
+
+            </button>
+
+            <button
+                type="button"
+                class="btn"
+                [class.btn-danger]="selectedUser()?.isActive"
+                [class.btn-success]="!selectedUser()?.isActive"
+                [disabled]="saving()"
+                (click)="confirmStatus()">
+
+                {{ saving()
+                    ? 'Procesando...'
+                    : selectedUser()?.isActive
+                        ? 'Desactivar'
+                        : 'Activar'
+                }}
+
+            </button>
+
+        </div>
+
+    }
+
+    <!-- RESTABLECER CONTRASEÑA -->
+
+    @if (modalMode() === 'password') {
+
+        <form
+            [formGroup]="passwordForm"
+            (ngSubmit)="savePassword()"
+            novalidate>
+
+            <div class="dialog-body">
+
+                <p class="text-body-secondary">
+
+                    Establece una nueva contraseña para
+                    <strong>{{ selectedUser()?.name }}</strong>.
+
+                </p>
+
+                <div class="mb-3">
+
+                    <label for="new-password" class="form-label">
+                        Nueva contraseña
+                    </label>
+
+                    <input
+                        id="new-password"
+                        type="password"
+                        class="form-control"
+                        formControlName="password"
+                        autocomplete="new-password"
+                        maxlength="72"
+                        [class.is-invalid]="
+                            passwordForm.controls.password.invalid &&
+                            passwordForm.controls.password.touched
+                        ">
+
+                    <div class="invalid-feedback">
+
+                        Introduce una contraseña válida
+                        de al menos 12 caracteres.
+
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="confirm-password" class="form-label">
+                        Confirmar contraseña
+                    </label>
+
+                    <input
+                        id="confirm-password"
+                        type="password"
+                        class="form-control"
+                        autocomplete="new-password"
+                        formControlName="confirmation"
+                        [class.is-invalid]="
+                            passwordForm.controls.confirmation.invalid &&
+                            passwordForm.controls.confirmation.touched
+                        ">
+
+                    <div class="invalid-feedback">
+                        Confirma la contraseña.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="dialog-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    [disabled]="saving()"
+                    (click)="closeModal()">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                    [disabled]="saving()">
+
+                    {{ saving()
+                        ? 'Guardando...'
+                        : 'Restablecer contraseña'
+                    }}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    }
+
+</dialog>

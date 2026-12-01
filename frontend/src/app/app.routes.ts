@@ -8,6 +8,8 @@ import {
     guestGuard,
 } from './core/guards/guest.guard';
 
+import { rolesGuard } from './core/guards/roles.guard';
+
 export const routes: Routes = [
 
     {
@@ -71,6 +73,26 @@ export const routes: Routes = [
                 ),
 
                 title: 'Tickets | TicketHub',
+            },
+
+            {
+                path: 'users',
+
+                canActivate: [
+                    rolesGuard,
+                ],
+
+                data: {
+                    roles: ['ADMIN', 'AGENT'],
+                },
+
+                loadComponent: () => import(
+                    './features/users/user-list/user-list.component'
+                ).then(
+                    component => component.UserListComponent,
+                ),
+
+                title: 'Usuarios | TicketHub',
             },
 
         ],

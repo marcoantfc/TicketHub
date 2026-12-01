@@ -1,15 +1,17 @@
 import { Module } from '@nestjs/common';
 
 import {
-    ConfigModule,
-    ConfigService,
+  ConfigModule,
+  ConfigService,
 } from '@nestjs/config';
 
 import { JwtModule } from '@nestjs/jwt';
 
-import { UsersModule } from '../users/users.module.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { TenantsModule } from '../tenants/tenants.module.js';
+import { User } from '../users/entities/user.entity.js';
+
+import { Tenant } from '../tenants/entities/tenant.entity.js';
 
 import { AuthController } from './auth.controller.js';
 
@@ -18,93 +20,99 @@ import { AuthService } from './auth.service.js';
 import { RolesGuard } from './guards/roles.guard.js';
 
 import {
-    JwtAuthGuard,
+  JwtAuthGuard,
 } from './guards/jwt-auth.guard.js';
 
 @Module({
 
-    imports: [
+  imports: [
 
-        UsersModule,
+    TypeOrmModule.forFeature([
+      User,
+      Tenant,
+    ]),
 
-        TenantsModule,
+    JwtModule.registerAsync({
 
-        JwtModule.registerAsync({
+      imports: [ConfigModule],
 
-            imports: [ConfigModule],
+      inject: [ConfigService],
 
-            inject: [ConfigService],
+      useFactory: (
+        configService: ConfigService,
+      ) => {
 
-            useFactory: (
-                configService: ConfigService,
-            ) => {
+        const secret =
+          configService.getOrThrow<string>(
+            'JWT_SECRET',
+          );
 
-                const secret =
-                    configService.getOrThrow<string>(
-                        'JWT_SECRET',
-                    );
+        const expiresIn = Number(
+          configService.getOrThrow<string>(
+            'JWT_EXPIRES_IN',
+          ),
+        );
 
-                const expiresIn = Number(
-                    configService.getOrThrow<string>(
-                        'JWT_EXPIRES_IN',
-                    ),
-                );
+        if (Buffer.byteLength(secret) < 32) {
+          throw new Error(
+            'JWT_SECRET must contain at least 32 bytes',
+          );
+        }
 
-                if (Buffer.byteLength(secret) < 32) {
-                    throw new Error(
-                        'JWT_SECRET must contain at least 32 bytes',
-                    );
-                }
+        if (
+          !Number.isSafeInteger(expiresIn) ||
+          expiresIn <= 0
+        ) {
+          throw new Error(
+            'Invalid JWT_EXPIRES_IN',
+          );
+        }
 
-                if (
-                    !Number.isSafeInteger(expiresIn) ||
-                    expiresIn <= 0
-                ) {
-                    throw new Error(
-                        'Invalid JWT_EXPIRES_IN',
-                    );
-                }
+        return {
 
-                return {
+          secret,
 
-                    secret,
+          signOptions: {
+            algorithm: 'HS256',
+            expiresIn,
+            issuer: 'tickethub',
+            audience: 'tickethub-api',
+          },
 
-                    signOptions: {
-                        algorithm: 'HS256',
-                        expiresIn,
-                        issuer: 'tickethub',
-                        audience: 'tickethub-api',
-                    },
+          verifyOptions: {
+            algorithms: ['HS256'],
+            issuer: 'tickethub',
+            audience: 'tickethub-api',
+          },
 
-                    verifyOptions: {
-                        algorithms: ['HS256'],
-                        issuer: 'tickethub',
-                        audience: 'tickethub-api',
-                    },
+        };
+      },
 
-                };
-            },
+    }),
 
-        }),
+  ],
 
-    ],
+  controllers: [
+    AuthController,
+  ],
 
-    controllers: [
-        AuthController,
-    ],
+  providers: [
+    AuthService,
+    JwtAuthGuard,
+    RolesGuard,
+  ],
 
-    providers: [
-        AuthService,
-        JwtAuthGuard,
-        RolesGuard,
-    ],
+  exports: [
 
-    exports: [
-        JwtModule,
-        JwtAuthGuard,
-        RolesGuard,
-        UsersModule,
-    ],
+    JwtModule,
+
+    JwtAuthGuard,
+
+    RolesGuard,
+
+    TypeOrmModule,
+
+  ],
 
 })
-export class AuthModule {}
+export class AuthModule { }

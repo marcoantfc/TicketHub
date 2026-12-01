@@ -103,7 +103,7 @@ export class AdminLayoutComponent implements OnInit {
             icon: 'bi-people',
             route: '/users',
             roles: ['ADMIN', 'AGENT'],
-            enabled: false,
+            enabled: true,
         },
 
         {
