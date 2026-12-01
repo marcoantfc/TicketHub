@@ -1,10 +1,37 @@
 import { Module } from '@nestjs/common';
 
-import { TicketsController } from './tickets.controller.js';
-import { TicketsService } from './tickets.service.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import {
+    TicketsController,
+} from './tickets.controller.js';
+
+import {
+    TicketsService,
+} from './tickets.service.js';
+
+import {
+    Ticket,
+} from './entities/ticket.entity.js';
 
 @Module({
-    controllers: [TicketsController],
-    providers: [TicketsService],
+
+    imports: [
+        TypeOrmModule.forFeature([
+            Ticket,
+        ]),
+    ],
+
+    controllers: [
+        TicketsController,
+    ],
+
+    providers: [
+        TicketsService,
+    ],
+
+    exports: [
+        TicketsService,
+    ],
 })
 export class TicketsModule {}

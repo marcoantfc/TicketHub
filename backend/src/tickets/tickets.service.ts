@@ -3,99 +3,112 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 
-import { randomUUID } from 'node:crypto';
+import {
+    InjectRepository,
+} from '@nestjs/typeorm';
 
-import type { Ticket } from './interfaces/ticket.interface.js';
+import { Repository } from 'typeorm';
 
-import { TicketStatus } from './enums/ticket-status.enum.js';
-import { TicketPriority } from './enums/ticket-priority.enum.js';
+import { Ticket } from './entities/ticket.entity.js';
 
-import { CreateTicketDto } from './dto/create-ticket.dto.js';
-import { UpdateTicketDto } from './dto/update-ticket.dto.js';
+import {
+    TicketStatus,
+} from './enums/ticket-status.enum.js';
+
+import {
+    CreateTicketDto,
+} from './dto/create-ticket.dto.js';
+
+import {
+    UpdateTicketDto,
+} from './dto/update-ticket.dto.js';
 
 @Injectable()
 export class TicketsService {
 
-    private tickets: Ticket[] = [
-        {
-            id: randomUUID(),
-            title: 'Error de conexión a internet',
-            description: 'El usuario no puede acceder a internet.',
-            status: TicketStatus.OPEN,
-            priority: TicketPriority.HIGH,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        },
-        {
-            id: randomUUID(),
-            title: 'Configuración de impresora',
-            description: 'Se requiere configurar una impresora de red.',
-            status: TicketStatus.IN_PROGRESS,
-            priority: TicketPriority.MEDIUM,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        },
-    ];
+    constructor(
+
+        @InjectRepository(Ticket)
+        private readonly ticketsRepository: Repository<Ticket>,
+
+    ) {}
 
     // Obtener todos los tickets
-    findAll(): Ticket[] {
-        return this.tickets;
+    async findAll(): Promise<Ticket[]> {
+
+        return this.ticketsRepository.find({
+            order: {
+                createdAt: 'DESC',
+            },
+        });
+
     }
 
-    // Buscar un ticket por ID
-    findOne(id: string): Ticket {
+    // Buscar ticket por ID
+    async findOne(id: string): Promise<Ticket> {
 
-        const ticket = this.tickets.find(
-            item => item.id === id,
-        );
+        const ticket =
+            await this.ticketsRepository.findOneBy({
+                id,
+            });
 
         if (!ticket) {
+
             throw new NotFoundException(
                 `Ticket ${id} no encontrado`,
             );
+
         }
 
         return ticket;
     }
 
-    // Crear un ticket
-    create(createTicketDto: CreateTicketDto): Ticket {
+    // Crear ticket
+    async create(
+        createTicketDto: CreateTicketDto,
+    ): Promise<Ticket> {
 
-        const ticket: Ticket = {
-            id: randomUUID(),
-            ...createTicketDto,
-            status: TicketStatus.OPEN,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        };
+        const ticket =
+            this.ticketsRepository.create({
+                ...createTicketDto,
+                status: TicketStatus.OPEN,
+            });
 
-        this.tickets.push(ticket);
+        return this.ticketsRepository.save(
+            ticket,
+        );
 
-        return ticket;
     }
 
-    // Actualizar un ticket
-    update(
+    // Actualizar ticket
+    async update(
         id: string,
         updateTicketDto: UpdateTicketDto,
-    ): Ticket {
+    ): Promise<Ticket> {
 
-        const ticket = this.findOne(id);
+        const ticket =
+            await this.findOne(id);
 
-        Object.assign(ticket, updateTicketDto, {
-            updatedAt: new Date(),
-        });
+        this.ticketsRepository.merge(
+            ticket,
+            updateTicketDto,
+        );
 
-        return ticket;
+        return this.ticketsRepository.save(
+            ticket,
+        );
+
     }
 
-    // Eliminar un ticket
-    remove(id: string): void {
+    // Eliminación lógica
+    async remove(id: string): Promise<void> {
 
-        this.findOne(id);
+        const ticket =
+            await this.findOne(id);
 
-        this.tickets = this.tickets.filter(
-            ticket => ticket.id !== id,
+        await this.ticketsRepository.softRemove(
+            ticket,
         );
+
     }
 }

@@ -28,7 +28,7 @@ export class TicketsController {
 
     constructor(
         private readonly ticketsService: TicketsService,
-    ) {}
+    ) { }
 
     @Get()
     @ApiOperation({ summary: 'Listar todos los tickets' })
@@ -74,7 +74,11 @@ export class TicketsController {
     @ApiParam({ name: 'id', type: String, format: 'uuid' })
     @ApiResponse({ status: 204, description: 'Ticket eliminado' })
     @ApiResponse({ status: 404, description: 'Ticket no encontrado' })
-    remove(@Param('id', ParseUUIDPipe) id: string) {
-        this.ticketsService.remove(id);
+    async remove(
+        @Param('id', ParseUUIDPipe) id: string,
+    ): Promise<void> {
+
+        await this.ticketsService.remove(id);
+
     }
 }

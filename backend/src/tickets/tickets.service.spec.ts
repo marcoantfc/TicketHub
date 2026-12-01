@@ -3,74 +3,181 @@ import {
     it,
     expect,
     beforeEach,
+    vi,
 } from 'vitest';
 
 import { NotFoundException } from '@nestjs/common';
 
+import type { Repository } from 'typeorm';
+
 import { TicketsService } from './tickets.service.js';
-import { TicketPriority } from './enums/ticket-priority.enum.js';
-import { TicketStatus } from './enums/ticket-status.enum.js';
+
+import { Ticket } from './entities/ticket.entity.js';
+
+import {
+    TicketStatus,
+} from './enums/ticket-status.enum.js';
+
+import {
+    TicketPriority,
+} from './enums/ticket-priority.enum.js';
 
 describe('TicketsService', () => {
 
     let service: TicketsService;
 
+    const repository = {
+        find: vi.fn(),
+        findOneBy: vi.fn(),
+        create: vi.fn(),
+        save: vi.fn(),
+        merge: vi.fn(),
+        softRemove: vi.fn(),
+    };
+
+    const ticket: Ticket = {
+        id: 'test-id',
+        title: 'Network error',
+        description: 'Network connection is unavailable',
+        status: TicketStatus.OPEN,
+        priority: TicketPriority.HIGH,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+    };
+
     beforeEach(() => {
-        service = new TicketsService();
+
+        vi.resetAllMocks();
+
+        service = new TicketsService(
+            repository as unknown as Repository<Ticket>,
+        );
+
     });
 
-    it('should return all tickets', () => {
+    it('should return all tickets', async () => {
 
-        expect(service.findAll()).toHaveLength(2);
+        repository.find.mockResolvedValue([
+            ticket,
+        ]);
+
+        expect(
+            await service.findAll(),
+        ).toEqual([ticket]);
 
     });
 
-    it('should create a ticket', () => {
+    it('should find a ticket by ID', async () => {
 
-        const ticket = service.create({
-            title: 'Network error',
-            description: 'Unable to connect to the network',
-            priority: TicketPriority.HIGH,
+        repository.findOneBy.mockResolvedValue(
+            ticket,
+        );
+
+        expect(
+            await service.findOne(ticket.id),
+        ).toEqual(ticket);
+
+    });
+
+    it('should create a ticket', async () => {
+
+        repository.create.mockReturnValue(
+            ticket,
+        );
+
+        repository.save.mockResolvedValue(
+            ticket,
+        );
+
+        const result = await service.create({
+            title: ticket.title,
+            description: ticket.description,
+            priority: ticket.priority,
         });
 
-        expect(ticket.id).toBeDefined();
-        expect(ticket.status).toBe(TicketStatus.OPEN);
-        expect(ticket.priority).toBe(TicketPriority.HIGH);
-        expect(service.findAll()).toHaveLength(3);
+        expect(result.status).toBe(
+            TicketStatus.OPEN,
+        );
+
+        expect(repository.create).toHaveBeenCalledWith({
+            title: ticket.title,
+            description: ticket.description,
+            priority: ticket.priority,
+            status: TicketStatus.OPEN,
+        });
+
+        expect(repository.save).toHaveBeenCalledWith(
+            ticket,
+        );
 
     });
 
-    it('should update the ticket status', () => {
+    it('should update the ticket status', async () => {
 
-        const ticket = service.findAll()[0];
-
-        const updated = service.update(ticket.id, {
+        const updated = {
+            ...ticket,
             status: TicketStatus.RESOLVED,
+        };
+
+        repository.findOneBy.mockResolvedValue({
+            ...ticket,
         });
 
-        expect(updated.status).toBe(TicketStatus.RESOLVED);
+        repository.save.mockResolvedValue(
+            updated,
+        );
+
+        const result = await service.update(
+            ticket.id,
+            {
+                status: TicketStatus.RESOLVED,
+            },
+        );
+
+        expect(repository.merge).toHaveBeenCalledWith(
+            expect.objectContaining({
+                id: ticket.id,
+            }),
+            {
+                status: TicketStatus.RESOLVED,
+            },
+        );
+
+        expect(result.status).toBe(
+            TicketStatus.RESOLVED,
+        );
 
     });
 
-    it('should throw an exception for an unknown ticket', () => {
+    it('should throw when ticket does not exist', async () => {
 
-        expect(() => {
-            service.findOne('invalid-id');
-        }).toThrow(NotFoundException);
+        repository.findOneBy.mockResolvedValue(
+            null,
+        );
+
+        await expect(
+            service.findOne('invalid-id'),
+        ).rejects.toThrow(NotFoundException);
+
+    });
+
+    it('should soft delete a ticket', async () => {
+
+        repository.findOneBy.mockResolvedValue(
+            ticket,
+        );
+
+        repository.softRemove.mockResolvedValue(
+            ticket,
+        );
+
+        await service.remove(ticket.id);
+
+        expect(
+            repository.softRemove,
+        ).toHaveBeenCalledWith(ticket);
 
     });
 
-    it('should delete a ticket', () => {
-
-        const ticket = service.findAll()[0];
-
-        service.remove(ticket.id);
-
-        expect(service.findAll()).toHaveLength(1);
-
-        expect(() => {
-            service.findOne(ticket.id);
-        }).toThrow(NotFoundException);
-
-    });
 });
