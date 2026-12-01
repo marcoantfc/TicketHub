@@ -11,14 +11,6 @@ import {
 export const routes: Routes = [
 
     {
-        path: '',
-
-        redirectTo: 'dashboard',
-
-        pathMatch: 'full',
-    },
-
-    {
         path: 'login',
 
         canActivate: [
@@ -35,19 +27,42 @@ export const routes: Routes = [
     },
 
     {
-        path: 'dashboard',
+        path: '',
 
         canActivate: [
             authGuard,
         ],
 
         loadComponent: () => import(
-            './features/dashboard/dashboard/dashboard.component'
+            './layouts/admin-layout/admin-layout.component'
         ).then(
-            component => component.DashboardComponent,
+            component => component.AdminLayoutComponent,
         ),
 
-        title: 'Dashboard | TicketHub',
+        children: [
+
+            {
+                path: '',
+
+                redirectTo: 'dashboard',
+
+                pathMatch: 'full',
+            },
+
+            {
+                path: 'dashboard',
+
+                loadComponent: () => import(
+                    './features/dashboard/dashboard/dashboard.component'
+                ).then(
+                    component => component.DashboardComponent,
+                ),
+
+                title: 'Dashboard | TicketHub',
+            },
+
+        ],
+
     },
 
     {

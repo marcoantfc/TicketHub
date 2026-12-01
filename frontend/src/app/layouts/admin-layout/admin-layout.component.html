@@ -1,0 +1,324 @@
+<div
+    class="admin-layout"
+    [class.sidebar-collapsed]="sidebarCollapsed()"
+    [class.mobile-open]="mobileMenuOpen()">
+
+    @if (mobileMenuOpen()) {
+
+        <div
+            class="mobile-overlay"
+            (click)="toggleMobileMenu()">
+        </div>
+
+    }
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="brand-icon">
+
+                <i class="bi bi-layers-fill"></i>
+
+            </div>
+
+            <div class="brand-text">
+
+                <strong>TicketHub</strong>
+
+                <small>Enterprise platform</small>
+
+            </div>
+
+        </div>
+
+        <div class="workspace">
+
+            <div class="workspace-icon">
+
+                <i class="bi bi-building"></i>
+
+            </div>
+
+            <div class="workspace-info">
+
+                <strong>
+                    {{ auth.tenant()?.name }}
+                </strong>
+
+                <small>
+                    Espacio de trabajo
+                </small>
+
+            </div>
+
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-heading">
+
+                WORKSPACE
+
+            </div>
+
+            @for (item of menuItems(); track item.route) {
+
+                @if (item.enabled) {
+
+                    <a
+                        class="nav-item"
+                        [routerLink]="item.route"
+                        routerLinkActive="active"
+                        [attr.title]="item.label">
+
+                        <i [class]="'bi ' + item.icon"></i>
+
+                        <span class="nav-text">
+
+                            {{ item.label }}
+
+                        </span>
+
+                    </a>
+
+                } @else {
+
+                    <div
+                        class="nav-item nav-disabled"
+                        [attr.title]="item.label + ' - Próximamente'">
+
+                        <i [class]="'bi ' + item.icon"></i>
+
+                        <span class="nav-text">
+
+                            {{ item.label }}
+
+                        </span>
+
+                        <span class="soon-label">
+
+                            Próx.
+
+                        </span>
+
+                    </div>
+
+                }
+
+            }
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <button
+                type="button"
+                class="nav-item logout-button"
+                (click)="logout()">
+
+                <i class="bi bi-box-arrow-left"></i>
+
+                <span class="nav-text">
+
+                    Cerrar sesión
+
+                </span>
+
+            </button>
+
+            <div class="sidebar-version">
+
+                TicketHub v1.0
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <div class="main-area">
+
+        <header class="topbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button
+                    type="button"
+                    class="toolbar-button desktop-toggle"
+                    aria-label="Colapsar menú"
+                    (click)="toggleSidebar()">
+
+                    <i class="bi bi-layout-sidebar"></i>
+
+                </button>
+
+                <button
+                    type="button"
+                    class="toolbar-button mobile-toggle"
+                    aria-label="Abrir menú"
+                    (click)="toggleMobileMenu()">
+
+                    <i class="bi bi-list"></i>
+
+                </button>
+
+                <div class="breadcrumb-custom">
+
+                    <span class="text-body-secondary">
+
+                        Workspace
+
+                    </span>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <strong>
+
+                        {{ currentPage() }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+
+                <!-- MODO OSCURO -->
+
+                <button
+                    type="button"
+                    class="toolbar-button"
+                    [attr.aria-label]="
+                        themeService.theme() === 'dark'
+                        ? 'Activar modo claro'
+                        : 'Activar modo oscuro'
+                    "
+                    (click)="themeService.toggle()">
+
+                    <i
+                        class="bi"
+                        [class.bi-moon-stars]="
+                            themeService.theme() === 'light'
+                        "
+                        [class.bi-sun]="
+                            themeService.theme() === 'dark'
+                        ">
+                    </i>
+
+                </button>
+
+                <div class="toolbar-divider"></div>
+
+                <!-- PERFIL -->
+
+                <div class="profile-container">
+
+                    <button
+                        type="button"
+                        class="profile-button"
+                        [attr.aria-expanded]="profileMenuOpen()"
+                        (click)="toggleProfileMenu()">
+
+                        <div class="avatar">
+
+                            {{ initials() }}
+
+                        </div>
+
+                        <div class="profile-info">
+
+                            <strong>
+
+                                {{ auth.user()?.name }}
+
+                            </strong>
+
+                            <small>
+
+                                {{ roleLabel() }}
+
+                            </small>
+
+                        </div>
+
+                        <i class="bi bi-chevron-down"></i>
+
+                    </button>
+
+                    @if (profileMenuOpen()) {
+
+                        <div class="profile-dropdown">
+
+                            <div class="p-3">
+
+                                <strong class="d-block">
+
+                                    {{ auth.user()?.name }}
+
+                                </strong>
+
+                                <small class="text-body-secondary">
+
+                                    {{ auth.user()?.email }}
+
+                                </small>
+
+                                <div class="mt-2">
+
+                                    <span class="badge text-bg-primary">
+
+                                        {{ auth.user()?.role }}
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <hr class="m-0">
+
+                            <button
+                                type="button"
+                                class="dropdown-logout"
+                                (click)="logout()">
+
+                                <i class="bi bi-box-arrow-right"></i>
+
+                                Cerrar sesión
+
+                            </button>
+
+                        </div>
+
+                    }
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <main class="page-content">
+
+            <router-outlet></router-outlet>
+
+        </main>
+
+        <footer class="main-footer">
+
+            <span>TicketHub · Enterprise Workspace</span>
+
+            <span>Versión 1.0</span>
+
+        </footer>
+
+    </div>
+
+</div>
