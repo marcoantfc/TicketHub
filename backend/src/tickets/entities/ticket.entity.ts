@@ -6,17 +6,61 @@ import {
     UpdateDateColumn,
     DeleteDateColumn,
     Index,
+    ManyToOne,
+    JoinColumn,
 } from 'typeorm';
 
 import { TicketStatus } from '../enums/ticket-status.enum.js';
 import { TicketPriority } from '../enums/ticket-priority.enum.js';
 
+import { Tenant } from '../../tenants/entities/tenant.entity.js';
+import { User } from '../../users/entities/user.entity.js';
+
 @Entity('tickets')
-@Index(['status', 'priority'])
+@Index(['tenantId', 'status', 'priority'])
+@Index(['tenantId', 'createdAt'])
+@Index(['tenantId', 'createdBy'])
 export class Ticket {
 
     @PrimaryGeneratedColumn('uuid')
     id!: string;
+
+    @Column({
+        name: 'tenant_id',
+        type: 'uuid',
+    })
+    tenantId!: string;
+
+    @ManyToOne(() => Tenant, {
+        nullable: false,
+        onDelete: 'RESTRICT',
+    })
+    @JoinColumn({
+        name: 'tenant_id',
+    })
+    tenant!: Tenant;
+
+    @Column({
+        name: 'created_by',
+        type: 'uuid',
+    })
+    createdBy!: string;
+
+    @ManyToOne(() => User, {
+        nullable: false,
+        onDelete: 'RESTRICT',
+    })
+    @JoinColumn([
+        {
+            name: 'tenant_id',
+            referencedColumnName: 'tenantId',
+        },
+        {
+            name: 'created_by',
+            referencedColumnName: 'id',
+        },
+    ])
+    creator!: User;
 
     @Column({
         type: 'varchar',

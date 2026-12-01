@@ -15,6 +15,8 @@ import { AuthController } from './auth.controller.js';
 
 import { AuthService } from './auth.service.js';
 
+import { RolesGuard } from './guards/roles.guard.js';
+
 import {
     JwtAuthGuard,
 } from './guards/jwt-auth.guard.js';
@@ -94,11 +96,13 @@ import {
     providers: [
         AuthService,
         JwtAuthGuard,
+        RolesGuard,
     ],
 
     exports: [
         JwtModule,
         JwtAuthGuard,
+        RolesGuard,
         UsersModule,
     ],
 

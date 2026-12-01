@@ -20,6 +20,7 @@ import {
 import { TenantsModule } from './tenants/tenants.module.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 
 @Module({
     imports: [
@@ -53,6 +54,8 @@ import { AuthModule } from './auth/auth.module.js';
         UsersModule,
 
         AuthModule,
+
+        DashboardModule,
     ],
 
     controllers: [

@@ -15,6 +15,7 @@ import { UserRole } from '../enums/user-role.enum.js';
 
 @Entity('users')
 @Index(['tenantId', 'email'], { unique: true })
+@Index(['tenantId', 'id'], { unique: true })
 export class User {
 
     @PrimaryGeneratedColumn('uuid')
