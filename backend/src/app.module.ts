@@ -17,6 +17,9 @@ import {
 import {
     getDatabaseOptions,
 } from './database/database.config.js';
+import { TenantsModule } from './tenants/tenants.module.js';
+import { UsersModule } from './users/users.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
     imports: [
@@ -44,6 +47,12 @@ import {
         }),
 
         TicketsModule,
+
+        TenantsModule,
+
+        UsersModule,
+
+        AuthModule,
     ],
 
     controllers: [
