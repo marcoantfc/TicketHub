@@ -61,6 +61,18 @@ export const routes: Routes = [
                 title: 'Dashboard | TicketHub',
             },
 
+            {
+                path: 'tickets',
+
+                loadComponent: () => import(
+                    './features/tickets/ticket-list/ticket-list.component'
+                ).then(
+                    component => component.TicketListComponent,
+                ),
+
+                title: 'Tickets | TicketHub',
+            },
+
         ],
 
     },

@@ -95,7 +95,7 @@ export class AdminLayoutComponent implements OnInit {
             icon: 'bi-ticket-perforated',
             route: '/tickets',
             roles: ['ADMIN', 'AGENT', 'USER'],
-            enabled: false,
+            enabled: true,
         },
 
         {

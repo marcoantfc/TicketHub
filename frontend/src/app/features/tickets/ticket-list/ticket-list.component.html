@@ -1,0 +1,970 @@
+<div class="tickets-page">
+
+    <!-- ENCABEZADO -->
+
+    <div class="page-heading">
+
+        <div>
+
+            <div class="eyebrow">
+                CENTRO DE OPERACIONES
+            </div>
+
+            <h1>Tickets</h1>
+
+            <p class="text-body-secondary mb-0">
+                Administra y consulta las incidencias
+                de tu espacio de trabajo.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-primary new-ticket-button"
+            (click)="openCreate()">
+
+            <i class="bi bi-plus-lg"></i>
+
+            Nuevo ticket
+
+        </button>
+
+    </div>
+
+
+    <!-- NOTIFICACIONES -->
+
+    @if (successMessage()) {
+
+        <div
+            class="alert alert-success
+                   alert-dismissible d-flex
+                   align-items-center gap-2"
+            role="status">
+
+            <i class="bi bi-check-circle-fill"></i>
+
+            {{ successMessage() }}
+
+            <button
+                type="button"
+                class="btn-close"
+                aria-label="Cerrar notificación"
+                (click)="dismissSuccess()">
+            </button>
+
+        </div>
+
+    }
+
+    @if (errorMessage()) {
+
+        <div
+            class="alert alert-danger
+                   d-flex align-items-center gap-2"
+            role="alert">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            {{ errorMessage() }}
+
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-danger ms-auto"
+                (click)="loadTickets()">
+
+                Reintentar
+
+            </button>
+
+        </div>
+
+    }
+
+
+    <!-- LISTADO DE TICKETS -->
+
+    <section class="th-card">
+
+        <div class="th-card-header">
+
+            <div>
+
+                <h2 class="th-card-title">
+                    Listado de incidencias
+                </h2>
+
+                <small class="text-body-secondary">
+
+                    {{ meta().total | number }}
+                    registros encontrados
+
+                </small>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                aria-label="Actualizar tickets"
+                [disabled]="loading()"
+                (click)="loadTickets()">
+
+                <i
+                    class="bi bi-arrow-clockwise"
+                    [class.spin]="loading()">
+                </i>
+
+            </button>
+
+        </div>
+
+
+        <!-- FILTROS -->
+
+        <div class="filters-container">
+
+            <div class="search-wrapper">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    class="form-control"
+                    placeholder="Buscar por título o descripción..."
+                    aria-label="Buscar tickets"
+                    maxlength="150"
+                    [formControl]="searchControl">
+
+            </div>
+
+            <select
+                class="form-select filter-select"
+                aria-label="Filtrar por estatus"
+                [formControl]="statusControl">
+
+                <option value="">
+                    Todos los estatus
+                </option>
+
+                @for (status of statuses; track status) {
+
+                    <option [value]="status">
+                        {{ statusLabels[status] }}
+                    </option>
+
+                }
+
+            </select>
+
+            <select
+                class="form-select filter-select"
+                aria-label="Filtrar por prioridad"
+                [formControl]="priorityControl">
+
+                <option value="">
+                    Todas las prioridades
+                </option>
+
+                @for (priority of priorities; track priority) {
+
+                    <option [value]="priority">
+                        {{ priorityLabels[priority] }}
+                    </option>
+
+                }
+
+            </select>
+
+            <button
+                type="button"
+                class="btn btn-outline-secondary clear-button"
+                (click)="clearFilters()">
+
+                <i class="bi bi-funnel me-1"></i>
+
+                Limpiar
+
+            </button>
+
+        </div>
+
+
+        <!-- ESTADOS DEL LISTADO -->
+
+        @if (loading()) {
+
+            <div class="empty-state">
+
+                <span class="spinner-border text-primary"></span>
+
+                <p class="mt-3">
+                    Consultando incidencias...
+                </p>
+
+            </div>
+
+        } @else if (errorMessage()) {
+
+            <div class="empty-state">
+
+                <i class="bi bi-cloud-slash"></i>
+
+                <h3>No se pudieron cargar los tickets</h3>
+
+                <p>Intenta actualizar el listado.</p>
+
+            </div>
+
+        } @else if (tickets().length === 0) {
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-inbox"></i>
+                </div>
+
+                <h3>No se encontraron tickets</h3>
+
+                <p>
+                    Registra una nueva incidencia
+                    o modifica los filtros de búsqueda.
+                </p>
+
+                <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    (click)="openCreate()">
+
+                    <i class="bi bi-plus-lg me-1"></i>
+
+                    Crear ticket
+
+                </button>
+
+            </div>
+
+        } @else {
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Ticket / Incidencia</th>
+
+                            <th>Prioridad</th>
+
+                            <th>Estatus</th>
+
+                            <th>Fecha de registro</th>
+
+                            <th class="text-end">Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (ticket of tickets(); track ticket.id) {
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="ticket-info">
+
+                                        <div class="ticket-icon">
+
+                                            <i class="bi bi-ticket-perforated"></i>
+
+                                        </div>
+
+                                        <div class="ticket-text">
+
+                                            <button
+                                                type="button"
+                                                class="ticket-title"
+                                                (click)="openView(ticket)">
+
+                                                {{ ticket.title }}
+
+                                            </button>
+
+                                            <small>
+
+                                                #{{ ticket.id.slice(0, 8).toUpperCase() }}
+
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        class="priority-label"
+                                        [class]="'priority-label priority-' + ticket.priority">
+
+                                        <i class="bi bi-flag-fill"></i>
+
+                                        {{ priorityLabels[ticket.priority] }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        [class]="'status-pill status-' + ticket.status">
+
+                                        {{ statusLabels[ticket.status] }}
+
+                                    </span>
+
+                                </td>
+
+                                <td class="date-column">
+
+                                    <span>
+                                        {{ ticket.createdAt | date:'dd/MM/yyyy' }}
+                                    </span>
+
+                                    <small>
+                                        {{ ticket.createdAt | date:'HH:mm' }}
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="actions">
+
+                                        <button
+                                            type="button"
+                                            class="action-button view-button"
+                                            title="Visualizar ticket"
+                                            aria-label="Visualizar ticket"
+                                            (click)="openView(ticket)">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </button>
+
+                                        @if (canEdit()) {
+
+                                            <button
+                                                type="button"
+                                                class="action-button edit-button"
+                                                title="Editar ticket"
+                                                aria-label="Editar ticket"
+                                                (click)="openEdit(ticket)">
+
+                                                <i class="bi bi-pencil-square"></i>
+
+                                            </button>
+
+                                        }
+
+                                        @if (canDelete()) {
+
+                                            <button
+                                                type="button"
+                                                class="action-button delete-button"
+                                                title="Eliminar ticket"
+                                                aria-label="Eliminar ticket"
+                                                (click)="openDelete(ticket)">
+
+                                                <i class="bi bi-trash3"></i>
+
+                                            </button>
+
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        }
+
+
+        <!-- PAGINACIÓN -->
+
+        <div class="pagination-container">
+
+            <div class="pagination-info">
+
+                <span>
+
+                    Mostrando
+                    {{ firstRecord() }}–{{ lastRecord() }}
+                    de {{ meta().total | number }}
+
+                </span>
+
+                <select
+                    #limitSelect
+                    class="form-select form-select-sm"
+                    aria-label="Registros por página"
+                    [value]="limit()"
+                    (change)="changeLimit(limitSelect.value)">
+
+                    <option value="5">5</option>
+
+                    <option value="10">10</option>
+
+                    <option value="25">25</option>
+
+                    <option value="50">50</option>
+
+                </select>
+
+            </div>
+
+            <nav
+                class="pagination-buttons"
+                aria-label="Paginación de tickets">
+
+                <button
+                    type="button"
+                    class="page-button"
+                    aria-label="Página anterior"
+                    [disabled]="loading() || page() <= 1"
+                    (click)="changePage(page() - 1)">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </button>
+
+                @for (number of pages(); track number) {
+
+                    <button
+                        type="button"
+                        class="page-button"
+                        [class.active]="number === page()"
+                        [disabled]="loading()"
+                        [attr.aria-current]="number === page() ? 'page' : null"
+                        (click)="changePage(number)">
+
+                        {{ number }}
+
+                    </button>
+
+                }
+
+                <button
+                    type="button"
+                    class="page-button"
+                    aria-label="Página siguiente"
+                    [disabled]="loading() || page() >= meta().totalPages"
+                    (click)="changePage(page() + 1)">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </button>
+
+            </nav>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- MODAL REUTILIZABLE -->
+
+<dialog
+    #ticketDialog
+    class="ticket-dialog"
+    aria-labelledby="ticket-modal-title"
+    (cancel)="onDialogCancel($event)">
+
+    <div class="dialog-header">
+
+        <div>
+
+            <h2 id="ticket-modal-title">
+
+                {{ modalTitle() }}
+
+            </h2>
+
+            <small class="text-body-secondary">
+
+                {{ auth.tenant()?.name }}
+
+            </small>
+
+        </div>
+
+        <button
+            type="button"
+            class="dialog-close"
+            aria-label="Cerrar modal"
+            [disabled]="saving()"
+            (click)="closeModal()">
+
+            <i class="bi bi-x-lg"></i>
+
+        </button>
+
+    </div>
+
+
+    <!-- ERRORES DEL MODAL -->
+
+    @if (modalError()) {
+
+        <div class="alert alert-danger mx-4 mt-3 mb-0">
+
+            <i class="bi bi-exclamation-circle me-1"></i>
+
+            {{ modalError() }}
+
+        </div>
+
+    }
+
+
+    <!-- CREAR / EDITAR -->
+
+    @if (modalMode() === 'create' || modalMode() === 'edit') {
+
+        <form
+            [formGroup]="ticketForm"
+            (ngSubmit)="saveTicket()"
+            novalidate>
+
+            <div class="dialog-body">
+
+                <div class="mb-3">
+
+                    <label for="ticket-title" class="form-label">
+                        Título de la incidencia
+                    </label>
+
+                    <input
+                        id="ticket-title"
+                        type="text"
+                        class="form-control"
+                        maxlength="150"
+                        formControlName="title"
+                        placeholder="Ej. Error de conexión"
+                        [class.is-invalid]="
+                            ticketForm.controls.title.invalid &&
+                            ticketForm.controls.title.touched
+                        ">
+
+                    @if (
+                        ticketForm.controls.title.invalid &&
+                        ticketForm.controls.title.touched
+                    ) {
+
+                        <div class="invalid-feedback">
+                            Introduce un título de 5 a 150 caracteres.
+                        </div>
+
+                    }
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label
+                        for="ticket-description"
+                        class="form-label">
+
+                        Descripción
+
+                    </label>
+
+                    <textarea
+                        id="ticket-description"
+                        class="form-control"
+                        rows="5"
+                        maxlength="2000"
+                        formControlName="description"
+                        placeholder="Describe detalladamente la incidencia..."
+                        [class.is-invalid]="
+                            ticketForm.controls.description.invalid &&
+                            ticketForm.controls.description.touched
+                        ">
+                    </textarea>
+
+                    @if (
+                        ticketForm.controls.description.invalid &&
+                        ticketForm.controls.description.touched
+                    ) {
+
+                        <div class="invalid-feedback">
+                            Introduce una descripción de 10 a 2000 caracteres.
+                        </div>
+
+                    }
+
+                    <small class="text-body-secondary">
+
+                        {{ ticketForm.controls.description.value.length }}
+                        / 2000 caracteres
+
+                    </small>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div
+                        [class]="modalMode() === 'edit'
+                            ? 'col-md-6'
+                            : 'col-12'">
+
+                        <label for="ticket-priority" class="form-label">
+                            Prioridad
+                        </label>
+
+                        <select
+                            id="ticket-priority"
+                            class="form-select"
+                            formControlName="priority">
+
+                            @for (priority of priorities; track priority) {
+
+                                <option [value]="priority">
+
+                                    {{ priorityLabels[priority] }}
+
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+                    @if (modalMode() === 'edit') {
+
+                        <div class="col-md-6">
+
+                            <label for="ticket-status" class="form-label">
+
+                                Estatus
+
+                            </label>
+
+                            <select
+                                id="ticket-status"
+                                class="form-select"
+                                formControlName="status">
+
+                                @for (status of statuses; track status) {
+
+                                    <option [value]="status">
+
+                                        {{ statusLabels[status] }}
+
+                                    </option>
+
+                                }
+
+                            </select>
+
+                        </div>
+
+                    }
+
+                </div>
+
+                @if (modalMode() === 'create') {
+
+                    <div class="form-information">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        El ticket se registrará con estatus Abierto
+                        dentro de tu empresa.
+
+                    </div>
+
+                }
+
+            </div>
+
+            <div class="dialog-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    [disabled]="saving()"
+                    (click)="closeModal()">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                    [disabled]="saving()">
+
+                    @if (saving()) {
+
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+
+                        Guardando...
+
+                    } @else {
+
+                        <i class="bi bi-check-lg me-1"></i>
+
+                        {{ modalMode() === 'create'
+                            ? 'Registrar ticket'
+                            : 'Guardar cambios'
+                        }}
+
+                    }
+
+                </button>
+
+            </div>
+
+        </form>
+
+    }
+
+
+    <!-- DETALLE DEL TICKET -->
+
+    @if (modalMode() === 'view') {
+
+        @if (selectedTicket(); as ticket) {
+
+            <div class="dialog-body">
+
+                <div class="detail-id mb-3">
+
+                    #{{ ticket.id.slice(0, 8).toUpperCase() }}
+
+                </div>
+
+                <h3 class="detail-title">
+
+                    {{ ticket.title }}
+
+                </h3>
+
+                <div class="d-flex flex-wrap gap-3 mb-4">
+
+                    <span
+                        [class]="'status-pill status-' + ticket.status">
+
+                        {{ statusLabels[ticket.status] }}
+
+                    </span>
+
+                    <span
+                        [class]="'priority-label priority-' + ticket.priority">
+
+                        <i class="bi bi-flag-fill"></i>
+
+                        Prioridad {{ priorityLabels[ticket.priority] }}
+
+                    </span>
+
+                </div>
+
+                <label class="form-label">
+
+                    Descripción
+
+                </label>
+
+                <div class="description-box">
+
+                    {{ ticket.description }}
+
+                </div>
+
+                <div class="row g-3 mt-3">
+
+                    <div class="col-md-6">
+
+                        <div class="detail-meta">
+
+                            <i class="bi bi-calendar-plus"></i>
+
+                            <div>
+
+                                <small>Fecha de registro</small>
+
+                                <strong>
+
+                                    {{ ticket.createdAt | date:'dd/MM/yyyy HH:mm' }}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="detail-meta">
+
+                            <i class="bi bi-clock-history"></i>
+
+                            <div>
+
+                                <small>Última actualización</small>
+
+                                <strong>
+
+                                    {{ ticket.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="dialog-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    (click)="closeModal()">
+
+                    Cerrar
+
+                </button>
+
+                @if (canEdit()) {
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        (click)="openEdit(ticket)">
+
+                        <i class="bi bi-pencil-square me-1"></i>
+
+                        Editar ticket
+
+                    </button>
+
+                }
+
+            </div>
+
+        }
+
+    }
+
+
+    <!-- CONFIRMACIÓN DE ELIMINACIÓN -->
+
+    @if (modalMode() === 'delete') {
+
+        <div class="dialog-body text-center">
+
+            <div class="delete-warning-icon">
+
+                <i class="bi bi-trash3"></i>
+
+            </div>
+
+            <h3 class="delete-title">
+
+                ¿Eliminar esta incidencia?
+
+            </h3>
+
+            <p class="text-body-secondary">
+
+                El ticket dejará de estar disponible
+                en el listado de incidencias.
+
+            </p>
+
+            <div class="description-box">
+
+                <strong>
+                    {{ selectedTicket()?.title }}
+                </strong>
+
+            </div>
+
+            <small class="text-body-secondary d-block mt-3">
+
+                Esta operación utiliza eliminación lógica.
+                El registro permanecerá en la base de datos.
+
+            </small>
+
+        </div>
+
+        <div class="dialog-footer">
+
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [disabled]="saving()"
+                (click)="closeModal()">
+
+                Cancelar
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-danger"
+                [disabled]="saving()"
+                (click)="confirmDelete()">
+
+                @if (saving()) {
+
+                    <span class="spinner-border spinner-border-sm me-1"></span>
+
+                    Eliminando...
+
+                } @else {
+
+                    <i class="bi bi-trash3 me-1"></i>
+
+                    Eliminar ticket
+
+                }
+
+            </button>
+
+        </div>
+
+    }
+
+</dialog>

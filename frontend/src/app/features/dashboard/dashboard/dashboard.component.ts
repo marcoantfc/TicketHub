@@ -43,6 +43,8 @@ import {
     TICKET_PRIORITY_LABELS,
 } from '../../../core/models/ticket.model';
 
+import { RouterLink } from '@angular/router';
+
 @Component({
 
     selector: 'app-dashboard',
@@ -52,6 +54,7 @@ import {
     imports: [
         DatePipe,
         DecimalPipe,
+        RouterLink,
     ],
 
     templateUrl: './dashboard.component.html',

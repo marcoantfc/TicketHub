@@ -23,15 +23,9 @@
 
         </div>
 
-        <button
-            type="button"
-            class="btn btn-primary refresh-button"
-            [disabled]="loading()"
-            (click)="loadDashboard()">
+        <button type="button" class="btn btn-primary refresh-button" [disabled]="loading()" (click)="loadDashboard()">
 
-            <i
-                class="bi bi-arrow-clockwise"
-                [class.spin]="loading()">
+            <i class="bi bi-arrow-clockwise" [class.spin]="loading()">
             </i>
 
             Actualizar
@@ -45,23 +39,20 @@
 
     @if (errorMessage()) {
 
-        <div class="alert alert-danger d-flex
+    <div class="alert alert-danger d-flex
                     align-items-center gap-3">
 
-            <i class="bi bi-exclamation-circle fs-5"></i>
+        <i class="bi bi-exclamation-circle fs-5"></i>
 
-            <span>{{ errorMessage() }}</span>
+        <span>{{ errorMessage() }}</span>
 
-            <button
-                type="button"
-                class="btn btn-sm btn-outline-danger ms-auto"
-                (click)="loadDashboard()">
+        <button type="button" class="btn btn-sm btn-outline-danger ms-auto" (click)="loadDashboard()">
 
-                Reintentar
+            Reintentar
 
-            </button>
+        </button>
 
-        </div>
+    </div>
 
     }
 
@@ -72,57 +63,54 @@
 
         @for (metric of metrics(); track metric.title) {
 
-            <div class="col-sm-6 col-xl-3">
+        <div class="col-sm-6 col-xl-3">
 
-                <div class="th-card metric-card">
+            <div class="th-card metric-card">
 
-                    <div class="d-flex align-items-center
+                <div class="d-flex align-items-center
                                 justify-content-between mb-3">
 
-                        <span class="metric-label">
+                    <span class="metric-label">
 
-                            {{ metric.title }}
+                        {{ metric.title }}
 
-                        </span>
+                    </span>
 
-                        <div
-                            class="metric-icon"
-                            [style.color]="metric.color"
-                            [style.background]="metric.color + '18'">
+                    <div class="metric-icon" [style.color]="metric.color" [style.background]="metric.color + '18'">
 
-                            <i [class]="'bi ' + metric.icon"></i>
-
-                        </div>
-
-                    </div>
-
-                    @if (loading() && !lastUpdated()) {
-
-                        <div class="skeleton metric-skeleton"></div>
-
-                    } @else if (errorMessage() && !lastUpdated()) {
-
-                        <div class="metric-value">—</div>
-
-                    } @else {
-
-                        <div class="metric-value">
-
-                            {{ metric.value | number }}
-
-                        </div>
-
-                    }
-
-                    <div class="metric-description">
-
-                        {{ metric.description }}
+                        <i [class]="'bi ' + metric.icon"></i>
 
                     </div>
 
                 </div>
 
+                @if (loading() && !lastUpdated()) {
+
+                <div class="skeleton metric-skeleton"></div>
+
+                } @else if (errorMessage() && !lastUpdated()) {
+
+                <div class="metric-value">—</div>
+
+                } @else {
+
+                <div class="metric-value">
+
+                    {{ metric.value | number }}
+
+                </div>
+
+                }
+
+                <div class="metric-description">
+
+                    {{ metric.description }}
+
+                </div>
+
             </div>
+
+        </div>
 
         }
 
@@ -163,82 +151,76 @@
 
                     @if (errorMessage() && !lastUpdated()) {
 
-                        <div class="text-body-secondary text-center py-5">
+                    <div class="text-body-secondary text-center py-5">
 
-                            Indicadores no disponibles.
+                        Indicadores no disponibles.
 
-                        </div>
+                    </div>
 
                     } @else if (loading() && !lastUpdated()) {
 
-                        <div class="text-body-secondary text-center py-5">
+                    <div class="text-body-secondary text-center py-5">
 
-                            Cargando indicadores...
+                        Cargando indicadores...
 
-                        </div>
+                    </div>
 
                     } @else {
 
-                        <div class="chart-layout">
+                    <div class="chart-layout">
 
-                            <div
-                                class="donut-chart"
-                                [style.background]="donutGradient()"
-                                role="img"
-                                [attr.aria-label]="
+                        <div class="donut-chart" [style.background]="donutGradient()" role="img" [attr.aria-label]="
                                     'Distribución de ' +
                                     stats().total +
                                     ' tickets'
                                 ">
 
-                                <div class="donut-center">
+                            <div class="donut-center">
 
-                                    <strong>
+                                <strong>
 
-                                        {{ stats().total | number }}
+                                    {{ stats().total | number }}
 
-                                    </strong>
+                                </strong>
 
-                                    <span>Tickets</span>
-
-                                </div>
-
-                            </div>
-
-                            <div class="chart-legend">
-
-                                @for (
-                                    item of distribution();
-                                    track item.label
-                                ) {
-
-                                    <div class="legend-item">
-
-                                        <div class="d-flex
-                                                    align-items-center gap-2">
-
-                                            <span
-                                                class="legend-dot"
-                                                [style.background]="item.color">
-                                            </span>
-
-                                            <span>{{ item.label }}</span>
-
-                                        </div>
-
-                                        <strong>
-
-                                            {{ item.value | number }}
-
-                                        </strong>
-
-                                    </div>
-
-                                }
+                                <span>Tickets</span>
 
                             </div>
 
                         </div>
+
+                        <div class="chart-legend">
+
+                            @for (
+                            item of distribution();
+                            track item.label
+                            ) {
+
+                            <div class="legend-item">
+
+                                <div class="d-flex
+                                                    align-items-center gap-2">
+
+                                    <span class="legend-dot" [style.background]="item.color">
+                                    </span>
+
+                                    <span>{{ item.label }}</span>
+
+                                </div>
+
+                                <strong>
+
+                                    {{ item.value | number }}
+
+                                </strong>
+
+                            </div>
+
+                            }
+
+                        </div>
+
+                    </div>
 
                     }
 
@@ -278,73 +260,66 @@
 
                     @if (!lastUpdated()) {
 
-                        <div class="text-center py-5 text-body-secondary">
+                    <div class="text-center py-5 text-body-secondary">
 
-                            {{ loading()
-                                ? 'Cargando indicadores...'
-                                : 'Indicadores no disponibles.'
-                            }}
+                        {{ loading()
+                        ? 'Cargando indicadores...'
+                        : 'Indicadores no disponibles.'
+                        }}
 
-                        </div>
+                    </div>
 
                     } @else {
 
-                        <div class="performance-rate">
+                    <div class="performance-rate">
 
-                            {{ completionRate() }}<span>%</span>
+                        {{ completionRate() }}<span>%</span>
+
+                    </div>
+
+                    <p class="text-body-secondary">
+
+                        Tickets finalizados
+
+                    </p>
+
+                    <div class="progress performance-progress" role="progressbar" aria-label="Tickets finalizados"
+                        [attr.aria-valuenow]="completionRate()" aria-valuemin="0" aria-valuemax="100">
+
+                        <div class="progress-bar bg-success" [style.width.%]="completionRate()">
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="critical-box">
+
+                        <div class="critical-icon">
+
+                            <i class="bi bi-exclamation-triangle"></i>
 
                         </div>
 
-                        <p class="text-body-secondary">
+                        <div class="flex-grow-1">
 
-                            Tickets finalizados
+                            <strong>Incidencias críticas</strong>
 
-                        </p>
+                            <small class="d-block">
 
-                        <div
-                            class="progress performance-progress"
-                            role="progressbar"
-                            aria-label="Tickets finalizados"
-                            [attr.aria-valuenow]="completionRate()"
-                            aria-valuemin="0"
-                            aria-valuemax="100">
+                                Requieren atención prioritaria
 
-                            <div
-                                class="progress-bar bg-success"
-                                [style.width.%]="completionRate()">
-                            </div>
+                            </small>
 
                         </div>
 
-                        <hr class="my-4">
+                        <div class="critical-value">
 
-                        <div class="critical-box">
-
-                            <div class="critical-icon">
-
-                                <i class="bi bi-exclamation-triangle"></i>
-
-                            </div>
-
-                            <div class="flex-grow-1">
-
-                                <strong>Incidencias críticas</strong>
-
-                                <small class="d-block">
-
-                                    Requieren atención prioritaria
-
-                                </small>
-
-                            </div>
-
-                            <div class="critical-value">
-
-                                {{ stats().critical }}
-
-                            </div>
+                            {{ stats().critical }}
 
                         </div>
+
+                    </div>
 
                     }
 
@@ -379,163 +354,163 @@
 
             </div>
 
-            <span class="badge text-bg-secondary">
+            <a routerLink="/tickets" class="btn btn-sm btn-outline-primary">
 
-                Últimos 5
+                Ver todos
 
-            </span>
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
 
         </div>
 
         @if (loading() && !lastUpdated()) {
 
-            <div class="empty-state">
+        <div class="empty-state">
 
-                <span class="spinner-border text-primary"></span>
+            <span class="spinner-border text-primary"></span>
 
-                <p class="mt-3 mb-0">
+            <p class="mt-3 mb-0">
 
-                    Cargando tickets...
+                Cargando tickets...
 
-                </p>
+            </p>
 
-            </div>
+        </div>
 
         } @else if (errorMessage() && !lastUpdated()) {
 
-            <div class="empty-state">
+        <div class="empty-state">
 
-                <i class="bi bi-exclamation-circle"></i>
+            <i class="bi bi-exclamation-circle"></i>
 
-                <h3>No fue posible consultar los tickets</h3>
+            <h3>No fue posible consultar los tickets</h3>
 
-                <p>Utiliza el botón Actualizar para reintentar.</p>
+            <p>Utiliza el botón Actualizar para reintentar.</p>
 
-            </div>
+        </div>
 
         } @else if (recentTickets().length === 0) {
 
-            <div class="empty-state">
+        <div class="empty-state">
 
-                <i class="bi bi-inbox"></i>
+            <i class="bi bi-inbox"></i>
 
-                <h3>No hay tickets registrados</h3>
+            <h3>No hay tickets registrados</h3>
 
-                <p>
+            <p>
 
-                    Las nuevas incidencias aparecerán aquí.
+                Las nuevas incidencias aparecerán aquí.
 
-                </p>
+            </p>
 
-            </div>
+        </div>
 
         } @else {
 
-            <div class="table-responsive">
+        <div class="table-responsive">
 
-                <table class="table align-middle">
+            <table class="table align-middle">
 
-                    <thead>
+                <thead>
 
-                        <tr>
+                    <tr>
 
-                            <th>Ticket</th>
+                        <th>Ticket</th>
 
-                            <th>Prioridad</th>
+                        <th>Prioridad</th>
 
-                            <th>Estatus</th>
+                        <th>Estatus</th>
 
-                            <th>Fecha de registro</th>
+                        <th>Fecha de registro</th>
 
-                        </tr>
+                    </tr>
 
-                    </thead>
+                </thead>
 
-                    <tbody>
+                <tbody>
 
-                        @for (
-                            ticket of recentTickets();
-                            track ticket.id
-                        ) {
+                    @for (
+                    ticket of recentTickets();
+                    track ticket.id
+                    ) {
 
-                            <tr>
+                    <tr>
 
-                                <td>
+                        <td>
 
-                                    <div class="ticket-info">
+                            <div class="ticket-info">
 
-                                        <div class="ticket-icon">
+                                <div class="ticket-icon">
 
-                                            <i class="bi bi-ticket-perforated"></i>
+                                    <i class="bi bi-ticket-perforated"></i>
 
-                                        </div>
+                                </div>
 
-                                        <div class="ticket-text">
+                                <div class="ticket-text">
 
-                                            <strong>
+                                    <strong>
 
-                                                {{ ticket.title }}
+                                        {{ ticket.title }}
 
-                                            </strong>
+                                    </strong>
 
-                                            <small>
+                                    <small>
 
-                                                #{{ ticket.id.slice(0, 8).toUpperCase() }}
+                                        #{{ ticket.id.slice(0, 8).toUpperCase() }}
 
-                                            </small>
+                                    </small>
 
-                                        </div>
+                                </div>
 
-                                    </div>
+                            </div>
 
-                                </td>
+                        </td>
 
-                                <td>
+                        <td>
 
-                                    <span
-                                        [class]="
+                            <span [class]="
                                             'priority-' + ticket.priority
                                         ">
 
-                                        <i class="bi bi-flag-fill me-1"></i>
+                                <i class="bi bi-flag-fill me-1"></i>
 
-                                        {{ priorityLabels[ticket.priority] }}
+                                {{ priorityLabels[ticket.priority] }}
 
-                                    </span>
+                            </span>
 
-                                </td>
+                        </td>
 
-                                <td>
+                        <td>
 
-                                    <span
-                                        [class]="
+                            <span [class]="
                                             'status-pill status-' +
                                             ticket.status
                                         ">
 
-                                        {{ statusLabels[ticket.status] }}
+                                {{ statusLabels[ticket.status] }}
 
-                                    </span>
+                            </span>
 
-                                </td>
+                        </td>
 
-                                <td class="text-body-secondary">
+                        <td class="text-body-secondary">
 
-                                    {{ ticket.createdAt
-                                        | date:'dd/MM/yyyy HH:mm'
-                                    }}
+                            {{ ticket.createdAt
+                            | date:'dd/MM/yyyy HH:mm'
+                            }}
 
-                                </td>
+                        </td>
 
-                            </tr>
+                    </tr>
 
-                        }
+                    }
 
-                    </tbody>
+                </tbody>
 
-                </table>
+            </table>
 
-            </div>
+        </div>
 
         }
 
@@ -543,15 +518,15 @@
 
     @if (lastUpdated()) {
 
-        <div class="last-update">
+    <div class="last-update">
 
-            <i class="bi bi-clock me-1"></i>
+        <i class="bi bi-clock me-1"></i>
 
-            Última actualización:
+        Última actualización:
 
-            {{ lastUpdated() | date:'dd/MM/yyyy HH:mm:ss' }}
+        {{ lastUpdated() | date:'dd/MM/yyyy HH:mm:ss' }}
 
-        </div>
+    </div>
 
     }
 
